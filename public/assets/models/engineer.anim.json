@@ -1,0 +1,184 @@
+{
+ "idle": {
+  "duration": 4.0,
+  "loop": true,
+  "speed": 0.0
+ },
+ "idle_aim": {
+  "duration": 3.0,
+  "loop": true,
+  "speed": 0.0
+ },
+ "walk": {
+  "duration": 1.1333,
+  "loop": true,
+  "speed": 1.45,
+  "footContacts": [
+   [
+    [
+     0.0,
+     0.68
+    ]
+   ],
+   [
+    [
+     0.5667,
+     1.1333
+    ],
+    [
+     0.0,
+     0.1133
+    ]
+   ]
+  ]
+ },
+ "run": {
+  "duration": 0.7,
+  "loop": true,
+  "speed": 4.2,
+  "footContacts": [
+   [
+    [
+     0.0,
+     0.252
+    ]
+   ],
+   [
+    [
+     0.35,
+     0.602
+    ]
+   ]
+  ]
+ },
+ "walk_b": {
+  "duration": 1.1333,
+  "loop": true,
+  "speed": 1.2,
+  "footContacts": [
+   [
+    [
+     0.4306,
+     1.1333
+    ]
+   ],
+   [
+    [
+     0.0,
+     0.5666
+    ],
+    [
+     0.9973,
+     1.1333
+    ]
+   ]
+  ],
+  "direction": "backward"
+ },
+ "walk_l": {
+  "duration": 1.1333,
+  "loop": true,
+  "speed": 1.2,
+  "footContacts": [
+   [
+    [
+     0.0,
+     0.68
+    ]
+   ],
+   [
+    [
+     0.5667,
+     1.1333
+    ],
+    [
+     0.0,
+     0.1133
+    ]
+   ]
+  ],
+  "direction": "left"
+ },
+ "walk_r": {
+  "duration": 1.1333,
+  "loop": true,
+  "speed": 1.2,
+  "footContacts": [
+   [
+    [
+     0.0,
+     0.68
+    ]
+   ],
+   [
+    [
+     0.5667,
+     1.1333
+    ],
+    [
+     0.0,
+     0.1133
+    ]
+   ]
+  ],
+  "direction": "right"
+ },
+ "turn_l": {
+  "duration": 1.2,
+  "loop": false,
+  "speed": 0.0,
+  "turnDeg": 90.0
+ },
+ "turn_r": {
+  "duration": 1.2,
+  "loop": false,
+  "speed": 0.0,
+  "turnDeg": -90.0
+ },
+ "fire": {
+  "duration": 0.4,
+  "loop": false,
+  "speed": 0.0,
+  "upperBodyOnly": true
+ },
+ "reload": {
+  "duration": 1.8,
+  "loop": false,
+  "speed": 0.0,
+  "magDetach": 0.4,
+  "magAttach": 1.18
+ },
+ "melee": {
+  "duration": 0.8,
+  "loop": false,
+  "speed": 0.0,
+  "hitTime": 0.37
+ },
+ "stomp": {
+  "duration": 0.9,
+  "loop": false,
+  "speed": 0.0,
+  "hitTime": 0.43
+ },
+ "hit_front": {
+  "duration": 0.6,
+  "loop": false,
+  "speed": 0.0
+ },
+ "hit_back": {
+  "duration": 0.6,
+  "loop": false,
+  "speed": 0.0
+ },
+ "death": {
+  "duration": 2.2,
+  "loop": false,
+  "speed": 0.0
+ },
+ "interact": {
+  "duration": 1.5,
+  "loop": false,
+  "speed": 0.0,
+  "actionTime": 0.72
+ }
+}

@@ -1,0 +1,498 @@
+{
+ "sets": {
+  "paint": {
+   "albedo": "paint/albedo.webp",
+   "normal": "paint/normal.webp",
+   "orm": "paint/orm.webp",
+   "height": "paint/height.webp",
+   "size_m": 2.0
+  },
+  "steel": {
+   "albedo": "steel/albedo.webp",
+   "normal": "steel/normal.webp",
+   "orm": "steel/orm.webp",
+   "height": "steel/height.webp",
+   "size_m": 1.5
+  },
+  "steel_dark": {
+   "albedo": "steel_dark/albedo.webp",
+   "normal": "steel_dark/normal.webp",
+   "orm": "steel_dark/orm.webp",
+   "height": "steel_dark/height.webp",
+   "size_m": 2.0
+  },
+  "wear_masks": {
+   "albedo": "wear_masks/albedo.webp",
+   "size_m": 2.0
+  },
+  "grate": {
+   "albedo": "grate/albedo.webp",
+   "normal": "grate/normal.webp",
+   "orm": "grate/orm.webp",
+   "height": "grate/height.webp",
+   "size_m": 1.0
+  },
+  "diamond_plate": {
+   "albedo": "diamond_plate/albedo.webp",
+   "normal": "diamond_plate/normal.webp",
+   "orm": "diamond_plate/orm.webp",
+   "height": "diamond_plate/height.webp",
+   "size_m": 1.0
+  },
+  "rubber": {
+   "albedo": "rubber/albedo.webp",
+   "normal": "rubber/normal.webp",
+   "orm": "rubber/orm.webp",
+   "height": "rubber/height.webp",
+   "size_m": 0.5
+  },
+  "skin": {
+   "albedo": "skin/albedo.webp",
+   "normal": "skin/normal.webp",
+   "orm": "skin/orm.webp",
+   "height": "skin/height.webp",
+   "size_m": 0.5
+  },
+  "flesh": {
+   "albedo": "flesh/albedo.webp",
+   "normal": "flesh/normal.webp",
+   "orm": "flesh/orm.webp",
+   "height": "flesh/height.webp",
+   "size_m": 0.4
+  },
+  "bone": {
+   "albedo": "bone/albedo.webp",
+   "normal": "bone/normal.webp",
+   "orm": "bone/orm.webp",
+   "height": "bone/height.webp",
+   "size_m": 0.4
+  },
+  "fabric": {
+   "albedo": "fabric/albedo.webp",
+   "normal": "fabric/normal.webp",
+   "orm": "fabric/orm.webp",
+   "height": "fabric/height.webp",
+   "size_m": 0.25
+  },
+  "plastic": {
+   "albedo": "plastic/albedo.webp",
+   "normal": "plastic/normal.webp",
+   "orm": "plastic/orm.webp",
+   "height": "plastic/height.webp",
+   "size_m": 1.0
+  },
+  "rust": {
+   "albedo": "rust/albedo.webp",
+   "normal": "rust/normal.webp",
+   "orm": "rust/orm.webp",
+   "height": "rust/height.webp",
+   "size_m": 2.0
+  }
+ },
+ "decals": {
+  "blood_boot_1": {
+   "albedo": "decals/blood_boot_1.webp",
+   "normal": "decals/blood_boot_1_n.webp",
+   "size_m": [
+    0.36,
+    0.18
+   ]
+  },
+  "blood_boot_2": {
+   "albedo": "decals/blood_boot_2.webp",
+   "normal": "decals/blood_boot_2_n.webp",
+   "size_m": [
+    0.36,
+    0.18
+   ]
+  },
+  "blood_boot_3": {
+   "albedo": "decals/blood_boot_3.webp",
+   "normal": "decals/blood_boot_3_n.webp",
+   "size_m": [
+    0.36,
+    0.18
+   ]
+  },
+  "blood_boot_4": {
+   "albedo": "decals/blood_boot_4.webp",
+   "normal": "decals/blood_boot_4_n.webp",
+   "size_m": [
+    0.36,
+    0.18
+   ]
+  },
+  "blood_drag_1": {
+   "albedo": "decals/blood_drag_1.webp",
+   "normal": "decals/blood_drag_1_n.webp",
+   "size_m": [
+    2.0,
+    0.5
+   ]
+  },
+  "blood_drag_2": {
+   "albedo": "decals/blood_drag_2.webp",
+   "normal": "decals/blood_drag_2_n.webp",
+   "size_m": [
+    2.0,
+    0.5
+   ]
+  },
+  "blood_drip_1": {
+   "albedo": "decals/blood_drip_1.webp",
+   "normal": "decals/blood_drip_1_n.webp",
+   "size_m": [
+    0.6,
+    1.2
+   ]
+  },
+  "blood_drip_2": {
+   "albedo": "decals/blood_drip_2.webp",
+   "normal": "decals/blood_drip_2_n.webp",
+   "size_m": [
+    0.6,
+    1.2
+   ]
+  },
+  "blood_drip_3": {
+   "albedo": "decals/blood_drip_3.webp",
+   "normal": "decals/blood_drip_3_n.webp",
+   "size_m": [
+    0.6,
+    1.2
+   ]
+  },
+  "blood_handprint_1": {
+   "albedo": "decals/blood_handprint_1.webp",
+   "normal": "decals/blood_handprint_1_n.webp",
+   "size_m": [
+    0.3,
+    0.6
+   ]
+  },
+  "blood_pool_1": {
+   "albedo": "decals/blood_pool_1.webp",
+   "normal": "decals/blood_pool_1_n.webp",
+   "size_m": [
+    1.6,
+    1.6
+   ]
+  },
+  "blood_pool_2": {
+   "albedo": "decals/blood_pool_2.webp",
+   "normal": "decals/blood_pool_2_n.webp",
+   "size_m": [
+    1.6,
+    1.6
+   ]
+  },
+  "blood_smear_1": {
+   "albedo": "decals/blood_smear_1.webp",
+   "normal": "decals/blood_smear_1_n.webp",
+   "size_m": [
+    1.6,
+    0.8
+   ]
+  },
+  "blood_smear_2": {
+   "albedo": "decals/blood_smear_2.webp",
+   "normal": "decals/blood_smear_2_n.webp",
+   "size_m": [
+    0.5,
+    1.0
+   ]
+  },
+  "blood_smear_3": {
+   "albedo": "decals/blood_smear_3.webp",
+   "normal": "decals/blood_smear_3_n.webp",
+   "size_m": [
+    1.4,
+    0.7
+   ]
+  },
+  "blood_splat_1": {
+   "albedo": "decals/blood_splat_1.webp",
+   "normal": "decals/blood_splat_1_n.webp",
+   "size_m": [
+    1.0,
+    1.0
+   ]
+  },
+  "blood_splat_2": {
+   "albedo": "decals/blood_splat_2.webp",
+   "normal": "decals/blood_splat_2_n.webp",
+   "size_m": [
+    1.0,
+    1.0
+   ]
+  },
+  "blood_splat_3": {
+   "albedo": "decals/blood_splat_3.webp",
+   "normal": "decals/blood_splat_3_n.webp",
+   "size_m": [
+    1.0,
+    1.0
+   ]
+  },
+  "blood_splat_4": {
+   "albedo": "decals/blood_splat_4.webp",
+   "normal": "decals/blood_splat_4_n.webp",
+   "size_m": [
+    1.0,
+    1.0
+   ]
+  },
+  "blood_splat_5": {
+   "albedo": "decals/blood_splat_5.webp",
+   "normal": "decals/blood_splat_5_n.webp",
+   "size_m": [
+    1.0,
+    1.0
+   ]
+  },
+  "blood_splat_6": {
+   "albedo": "decals/blood_splat_6.webp",
+   "normal": "decals/blood_splat_6_n.webp",
+   "size_m": [
+    1.0,
+    1.0
+   ]
+  },
+  "grime_1": {
+   "albedo": "decals/grime_1.webp",
+   "normal": "decals/grime_1_n.webp",
+   "size_m": [
+    1.5,
+    1.5
+   ]
+  },
+  "grime_2": {
+   "albedo": "decals/grime_2.webp",
+   "normal": "decals/grime_2_n.webp",
+   "size_m": [
+    1.2,
+    1.2
+   ]
+  },
+  "grime_3": {
+   "albedo": "decals/grime_3.webp",
+   "normal": "decals/grime_3_n.webp",
+   "size_m": [
+    1.5,
+    0.75
+   ]
+  },
+  "impact_metal_1": {
+   "albedo": "decals/impact_metal_1.webp",
+   "normal": "decals/impact_metal_1_n.webp",
+   "size_m": [
+    0.12,
+    0.12
+   ]
+  },
+  "impact_metal_2": {
+   "albedo": "decals/impact_metal_2.webp",
+   "normal": "decals/impact_metal_2_n.webp",
+   "size_m": [
+    0.24,
+    0.12
+   ]
+  },
+  "impact_metal_3": {
+   "albedo": "decals/impact_metal_3.webp",
+   "normal": "decals/impact_metal_3_n.webp",
+   "size_m": [
+    0.12,
+    0.12
+   ]
+  },
+  "leak_streak_1": {
+   "albedo": "decals/leak_streak_1.webp",
+   "normal": "decals/leak_streak_1_n.webp",
+   "size_m": [
+    1.0,
+    2.0
+   ]
+  },
+  "leak_streak_2": {
+   "albedo": "decals/leak_streak_2.webp",
+   "normal": "decals/leak_streak_2_n.webp",
+   "size_m": [
+    1.0,
+    2.0
+   ]
+  },
+  "leak_streak_3": {
+   "albedo": "decals/leak_streak_3.webp",
+   "normal": "decals/leak_streak_3_n.webp",
+   "size_m": [
+    1.0,
+    2.0
+   ]
+  },
+  "paper_litter_1": {
+   "albedo": "decals/paper_litter_1.webp",
+   "normal": "decals/paper_litter_1_n.webp",
+   "size_m": [
+    1.0,
+    1.0
+   ]
+  },
+  "paper_litter_2": {
+   "albedo": "decals/paper_litter_2.webp",
+   "normal": "decals/paper_litter_2_n.webp",
+   "size_m": [
+    0.8,
+    0.8
+   ]
+  },
+  "scorch_1": {
+   "albedo": "decals/scorch_1.webp",
+   "normal": "decals/scorch_1_n.webp",
+   "size_m": [
+    1.6,
+    1.6
+   ]
+  },
+  "scorch_2": {
+   "albedo": "decals/scorch_2.webp",
+   "normal": "decals/scorch_2_n.webp",
+   "size_m": [
+    1.0,
+    2.0
+   ]
+  },
+  "stencil_airlock": {
+   "albedo": "decals/stencil_airlock.webp",
+   "normal": "decals/stencil_airlock_n.webp",
+   "size_m": [
+    0.9414,
+    0.239
+   ]
+  },
+  "stencil_arrow": {
+   "albedo": "decals/stencil_arrow.webp",
+   "normal": "decals/stencil_arrow_n.webp",
+   "size_m": [
+    0.8,
+    0.4
+   ]
+  },
+  "stencil_c7": {
+   "albedo": "decals/stencil_c7.webp",
+   "normal": "decals/stencil_c7_n.webp",
+   "size_m": [
+    0.6624,
+    0.3996
+   ]
+  },
+  "stencil_danger": {
+   "albedo": "decals/stencil_danger.webp",
+   "normal": "decals/stencil_danger_n.webp",
+   "size_m": [
+    0.8352,
+    0.2592
+   ]
+  },
+  "stencil_foundry": {
+   "albedo": "decals/stencil_foundry.webp",
+   "normal": "decals/stencil_foundry_n.webp",
+   "size_m": [
+    1.46,
+    0.2623
+   ]
+  },
+  "stencil_hazard_stripe": {
+   "albedo": "decals/stencil_hazard_stripe.webp",
+   "normal": "decals/stencil_hazard_stripe_n.webp",
+   "size_m": [
+    2.0,
+    0.25
+   ]
+  },
+  "stencil_noentry": {
+   "albedo": "decals/stencil_noentry.webp",
+   "normal": "decals/stencil_noentry_n.webp",
+   "size_m": [
+    0.9144,
+    0.2412
+   ]
+  },
+  "stencil_numbers": {
+   "albedo": "decals/stencil_numbers.webp",
+   "normal": "decals/stencil_numbers_n.webp",
+   "size_m": [
+    0.9244,
+    0.2203
+   ]
+  }
+ },
+ "sprites": {
+  "blood_drop": {
+   "file": "sprites/blood_drop.webp",
+   "cols": 2,
+   "rows": 2,
+   "frames": 4
+  },
+  "debris": {
+   "file": "sprites/debris.webp",
+   "cols": 2,
+   "rows": 2,
+   "frames": 4
+  },
+  "droplet": {
+   "file": "sprites/droplet.webp",
+   "cols": 2,
+   "rows": 2,
+   "frames": 4
+  },
+  "dust": {
+   "file": "sprites/dust.webp",
+   "cols": 2,
+   "rows": 2,
+   "frames": 4
+  },
+  "ember": {
+   "file": "sprites/ember.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1
+  },
+  "glow": {
+   "file": "sprites/glow.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1
+  },
+  "muzzle_flash": {
+   "file": "sprites/muzzle_flash.webp",
+   "cols": 2,
+   "rows": 2,
+   "frames": 4
+  },
+  "smoke": {
+   "file": "sprites/smoke.webp",
+   "cols": 8,
+   "rows": 8,
+   "frames": 64
+  },
+  "spark": {
+   "file": "sprites/spark.webp",
+   "cols": 1,
+   "rows": 1,
+   "frames": 1
+  },
+  "steam": {
+   "file": "sprites/steam.webp",
+   "cols": 8,
+   "rows": 8,
+   "frames": 64
+  }
+ },
+ "cookies": {
+  "cage": "cookies/cage.webp",
+  "fan": "cookies/fan.webp",
+  "flashlight": "cookies/flashlight.webp",
+  "window": "cookies/window.webp"
+ }
+}

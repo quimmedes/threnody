@@ -1,0 +1,73 @@
+{
+ "idle": {
+  "duration": 4.0,
+  "loop": true,
+  "speed": 0.0
+ },
+ "walk": {
+  "duration": 1.4,
+  "loop": true,
+  "speed": 1.1,
+  "footContacts": [
+   [
+    0.0,
+    0.896
+   ],
+   [
+    0.68,
+    0.064
+   ]
+  ]
+ },
+ "run": {
+  "duration": 0.6333,
+  "loop": true,
+  "speed": 4.6,
+  "footContacts": [
+   [
+    0.0,
+    0.203
+   ],
+   [
+    0.332,
+    0.526
+   ]
+  ]
+ },
+ "attack_swipe": {
+  "duration": 1.1,
+  "loop": false,
+  "speed": 0.0,
+  "hitFrames": [
+   0.47
+  ]
+ },
+ "attack_lunge": {
+  "duration": 1.4,
+  "loop": false,
+  "speed": 0.0,
+  "hitFrames": [
+   0.72
+  ]
+ },
+ "hit_react": {
+  "duration": 0.5,
+  "loop": false,
+  "speed": 0.0
+ },
+ "death": {
+  "duration": 2.0,
+  "loop": false,
+  "speed": 0.0
+ },
+ "emerge": {
+  "duration": 2.5,
+  "loop": false,
+  "speed": 0.0
+ },
+ "scream": {
+  "duration": 1.8,
+  "loop": false,
+  "speed": 0.0
+ }
+}

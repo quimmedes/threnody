@@ -1,0 +1,45 @@
+{
+ "idle": {
+  "duration": 3.0,
+  "loop": true,
+  "speed": 0.0
+ },
+ "crawl": {
+  "duration": 0.3333,
+  "loop": true,
+  "speed": 3.2,
+  "gait": "tripod",
+  "duty": 0.3,
+  "legPhase": {
+   "fl": 0.0,
+   "mr": 0.0,
+   "bl": 0.0,
+   "fr": 0.5,
+   "ml": 0.5,
+   "br": 0.5
+  }
+ },
+ "attack_leap": {
+  "duration": 1.0,
+  "loop": false,
+  "speed": 0.0,
+  "hitFrames": [
+   0.62
+  ],
+  "leapDistance": 3.0,
+  "airborne": [
+   0.36,
+   0.8
+  ]
+ },
+ "hit_react": {
+  "duration": 0.4667,
+  "loop": false,
+  "speed": 0.0
+ },
+ "death": {
+  "duration": 1.6,
+  "loop": false,
+  "speed": 0.0
+ }
+}

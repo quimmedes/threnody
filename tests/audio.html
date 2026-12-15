@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>THRENODY — audio engine test</title>
+<style>
+  body { margin: 0; background: #0d0f10; color: #cfd6d4; font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; display: flex; height: 100vh; }
+  #left { width: 360px; overflow-y: auto; padding: 8px; border-right: 1px solid #222; }
+  #mid { flex: 1; display: flex; flex-direction: column; }
+  #right { width: 340px; overflow-y: auto; padding: 8px; border-left: 1px solid #222; }
+  canvas { background: #090b0b; flex: 1; width: 100%; cursor: crosshair; }
+  h3 { margin: 10px 0 4px; color: #ffb347; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  button { background: #1b2122; color: #cfe; border: 1px solid #344; padding: 3px 6px; margin: 2px; cursor: pointer; font: inherit; }
+  button:hover { background: #253033; }
+  button.on { background: #35e8ff; color: #000; }
+  .grp { margin: 2px 0; }
+  .grp b { color: #8fd; cursor: pointer; }
+  .grp span { color: #789; cursor: pointer; margin-left: 4px; }
+  .grp span:hover, .grp b:hover { text-decoration: underline; }
+  label { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  label input[type=range] { flex: 1; }
+  #stats { white-space: pre; color: #9ab; font-size: 11px; }
+  #log { white-space: pre-wrap; color: #889; font-size: 11px; max-height: 220px; overflow-y: auto; }
+  #meter { height: 8px; background: #222; margin: 6px 0; }
+  #meter div { height: 100%; background: linear-gradient(90deg, #35e8ff, #ffb347, #ff3b3b); width: 0; }
+  #hint { padding: 4px 8px; color: #677; border-top: 1px solid #222; }
+</style>
+</head>
+<body>
+<div id="left">
+  <button id="start" style="width:100%;padding:8px;background:#35e8ff;color:#000">▶ init / resume audio</button>
+  <h3>Sounds (click group = variant, name = exact)</h3>
+  <label><input type="checkbox" id="atCursor" checked /> play at last clicked map position (else non-positional)</label>
+  <label>occlusion <input type="range" id="occ" min="0" max="1" step="0.05" value="0" /><span id="occv">0</span></label>
+  <div id="sounds"></div>
+</div>
+<div id="mid">
+  <canvas id="map"></canvas>
+  <div id="hint">Map: 1 px = 0.1 m around the listener (cyan, facing up = -Z). Click to set a sound position. WASD / arrows move the listener, Q/E turn.</div>
+</div>
+<div id="right">
+  <div id="meter"><div></div></div>
+  <h3>Reverb zone</h3>
+  <div id="zones"></div>
+  <label>mix <input type="range" id="zmix" min="0" max="1.5" step="0.05" value="1" /></label>
+  <h3>Music</h3>
+  <div id="music"></div>
+  <button id="stinger">stinger()</button>
+  <h3>Breathing / health</h3>
+  <label>stress <input type="range" id="stress" min="0" max="1" step="0.01" value="0" /></label>
+  <label>health <input type="range" id="health" min="0" max="1" step="0.01" value="1" /></label>
+  <label>exertion <input type="range" id="exertion" min="0" max="1" step="0.01" value="0" /></label>
+  <label>lowHealth <input type="range" id="lowh" min="0" max="1" step="0.01" value="0" /></label>
+  <h3>Walk test</h3>
+  <div id="walk"></div>
+  <h3>Buses</h3>
+  <div id="buses"></div>
+  <h3>Ambience preset</h3>
+  <div id="amb"></div>
+  <button id="stopall">stopAll()</button>
+  <h3>Stats</h3>
+  <div id="stats"></div>
+  <h3>Log</h3>
+  <div id="log"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { AudioEngine } from '/src/audio/AudioEngine.js';
+
+const P = new URLSearchParams(location.search);
+const AUTO = P.get('auto') === '1';
+const OFFLINE = P.get('offline') === '1';
+const $ = (id) => document.getElementById(id);
+const logEl = $('log');
+const errors = [];
+function log(...a) { const s = a.join(' '); logEl.textContent = (s + '\n' + logEl.textContent).slice(0, 6000); console.log('[test]', s); }
+window.addEventListener('error', (e) => errors.push('error: ' + e.message));
+window.addEventListener('unhandledrejection', (e) => errors.push('rejection: ' + (e.reason && e.reason.message || e.reason)));
+const origErr = console.error.bind(console);
+console.error = (...a) => { errors.push('console.error: ' + a.join(' ')); origErr(...a); };
+
+const audio = new AudioEngine();
+window.audio = audio;
+const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+cam.position.set(0, 1.7, 0);
+let yaw = 0;
+const target = new THREE.Vector3(0, 1.0, -5);
+let inited = false;
+
+async function initAudio() {
+  if (inited) { await audio.resume(); return; }
+  inited = true;
+  const t0 = performance.now();
+  await audio.init({ manifestUrl: '/assets/audio/manifest.json' });
+  await audio.resume();
+  audio.setListener(cam);
+  audio.setReverbZone('corridor');
+  log(`init ok in ${(performance.now() - t0).toFixed(0)} ms, format=${audio.loader.format}, ctx=${audio.ctx.sampleRate} Hz`);
+  buildUI();
+}
+$('start').onclick = () => initAudio();
+
+function catOf(name) { const f = audio.manifest.sounds[name].file; return f.split('/')[0]; }
+function buildUI() {
+  const box = $('sounds');
+  box.innerHTML = '';
+  const byCat = {};
+  for (const [g, members] of Object.entries(audio.manifest.groups)) {
+    const c = catOf(members[0]);
+    (byCat[c] = byCat[c] || []).push([g, members]);
+  }
+  for (const [c, list] of Object.entries(byCat)) {
+    const h = document.createElement('h3'); h.textContent = c; box.appendChild(h);
+    for (const [g, members] of list) {
+      const d = document.createElement('div'); d.className = 'grp';
+      const b = document.createElement('b'); b.textContent = g + (members.length > 1 ? ` ×${members.length}` : '');
+      b.onclick = () => playFromUI(g); d.appendChild(b);
+      if (members.length > 1) for (const m of members) {
+        const s = document.createElement('span'); s.textContent = m.slice(-2); s.onclick = () => playFromUI(m); d.appendChild(s);
+      }
+      box.appendChild(d);
+    }
+  }
+  const mk = (parent, label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; $(parent).appendChild(b); return b; };
+  for (const z of ['corridor', 'room', 'hall', 'airlock']) mk('zones', z, () => { audio.setReverbZone(z, +$('zmix').value); log('setReverbZone', z); });
+  for (const s of ['explore', 'tension', 'combat', 'silence', 'ending']) mk('music', s, () => { audio.setMusicState(s); log('music', s); });
+  for (const a of ['airlock', 'corridor', 'room', 'hall', 'tram', 'silent']) mk('amb', a, () => { audio.setAmbience(a); log('ambience', a); });
+  for (const s of ['grate', 'plate', 'water']) mk('walk', s, () => toggleWalk(s));
+  for (const b of ['sfx', 'ambience', 'music', 'voice', 'ui']) {
+    const l = document.createElement('label'); l.innerHTML = `${b} <input type=range min=0 max=1.5 step=0.05 value=1>`;
+    l.querySelector('input').oninput = (e) => audio.setBusVolume(b, +e.target.value); $('buses').appendChild(l);
+  }
+  const l = document.createElement('label'); l.innerHTML = `master <input type=range min=0 max=1.5 step=0.05 value=1>`;
+  l.querySelector('input').oninput = (e) => audio.setMasterVolume(+e.target.value); $('buses').appendChild(l);
+}
+$('stinger').onclick = () => audio.stinger();
+$('stopall').onclick = () => audio.stopAll(0.3);
+for (const id of ['stress', 'health', 'exertion']) $(id).oninput = () => audio.setBreathing({ stress: +$('stress').value, health: +$('health').value, exertion: +$('exertion').value });
+$('lowh').oninput = () => audio.setLowHealth(+$('lowh').value);
+$('occ').oninput = () => { $('occv').textContent = $('occ').value; };
+
+let lastHandle = null;
+function playFromUI(name) {
+  const opts = {};
+  const def = audio.manifest.sounds[name] || audio.manifest.sounds[audio.manifest.groups[name][0]];
+  if ($('atCursor').checked && def.positional) { opts.position = target.clone(); opts.occlusion = +$('occ').value; }
+  lastHandle = audio.play(name, opts);
+  sources.push({ p: target.clone(), t: performance.now(), name });
+  log('play', name, opts.position ? `@(${target.x.toFixed(1)},${target.z.toFixed(1)})` : '(2D)');
+}
+
+// walking simulation (player = listener)
+let walking = null, walkTimer = 0;
+function toggleWalk(surface) { walking = walking === surface ? null : surface; log('walk', walking || 'off'); }
+
+// map
+const cv = $('map');
+const ctx2 = cv.getContext('2d');
+const sources = [];
+const keys = {};
+addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+cv.addEventListener('click', (e) => {
+  const r = cv.getBoundingClientRect();
+  const sx = (e.clientX - r.left) * (cv.width / r.width), sy = (e.clientY - r.top) * (cv.height / r.height);
+  target.set(cam.position.x + (sx - cv.width / 2) * 0.1, 1.0, cam.position.z + (sy - cv.height / 2) * 0.1);
+});
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const sp = 2.5 * dt;
+  if (keys['q']) yaw += 1.8 * dt; if (keys['e']) yaw -= 1.8 * dt;
+  const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  let moving = false;
+  if (keys['w'] || keys['arrowup']) { cam.position.addScaledVector(fwd, sp); moving = true; }
+  if (keys['s'] || keys['arrowdown']) { cam.position.addScaledVector(fwd, -sp); moving = true; }
+  if (keys['a'] || keys['arrowleft']) { cam.position.addScaledVector(right, -sp); moving = true; }
+  if (keys['d'] || keys['arrowright']) { cam.position.addScaledVector(right, sp); moving = true; }
+  cam.rotation.set(0, yaw, 0);
+  cam.updateMatrixWorld();
+  if (inited) {
+    if (walking) {
+      walkTimer -= dt;
+      if (walkTimer <= 0) { walkTimer = 0.55; audio.footstep(walking, { position: [cam.position.x, 0, cam.position.z] }); }
+    }
+    audio.update(dt);
+    const m = audio.mixer.meter();
+    $('meter').firstChild.style.width = Math.min(100, m.rms * 400) + '%';
+    if ((frame.n = (frame.n || 0) + 1) % 10 === 0) $('stats').textContent = JSON.stringify(audio.getStats(), null, 1);
+  }
+  draw();
+  if (!AUTO) requestAnimationFrame(frame);
+}
+function draw() {
+  const W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight;
+  ctx2.clearRect(0, 0, W, H);
+  ctx2.strokeStyle = '#1a2224';
+  for (let m = -100; m <= 100; m += 5) {
+    const x = W / 2 + (m - cam.position.x % 5) * 10, y = H / 2 + (m - cam.position.z % 5) * 10;
+    ctx2.beginPath(); ctx2.moveTo(x, 0); ctx2.lineTo(x, H); ctx2.stroke();
+    ctx2.beginPath(); ctx2.moveTo(0, y); ctx2.lineTo(W, y); ctx2.stroke();
+  }
+  const toS = (p) => [W / 2 + (p.x - cam.position.x) * 10, H / 2 + (p.z - cam.position.z) * 10];
+  const now = performance.now();
+  for (const s of sources) {
+    const a = Math.max(0, 1 - (now - s.t) / 3000); if (a <= 0) continue;
+    const [x, y] = toS(s.p); ctx2.fillStyle = `rgba(255,179,71,${a})`; ctx2.beginPath(); ctx2.arc(x, y, 5, 0, 7); ctx2.fill();
+    ctx2.fillText(s.name, x + 7, y + 3);
+  }
+  if (audio.voices) for (const v of audio.voices) if (v.positional && v.playing) {
+    const [x, y] = toS(v.pos); ctx2.strokeStyle = '#ff3b3b'; ctx2.beginPath(); ctx2.arc(x, y, 3 + 6 * Math.min(1, v.audible), 0, 7); ctx2.stroke();
+  }
+  const [tx, ty] = toS(target); ctx2.strokeStyle = '#ffb347'; ctx2.strokeRect(tx - 4, ty - 4, 8, 8);
+  ctx2.save(); ctx2.translate(W / 2, H / 2); ctx2.rotate(-yaw);
+  ctx2.fillStyle = '#35e8ff'; ctx2.beginPath(); ctx2.moveTo(0, -10); ctx2.lineTo(6, 7); ctx2.lineTo(-6, 7); ctx2.fill(); ctx2.restore();
+}
+requestAnimationFrame(frame);
+
+// ============================================================ automated self-test (?auto=1)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function pump(ms, step = 50, onStep) {
+  const t0 = performance.now(); let peak = 0, sum = 0, n = 0;
+  while (performance.now() - t0 < ms) {
+    if (onStep) onStep((performance.now() - t0) / 1000);
+    cam.updateMatrixWorld(); audio.update(step / 1000);
+    const m = audio.mixer.meter(); peak = Math.max(peak, m.peak); sum += m.rms; n++;
+    await sleep(step);
+  }
+  return { peak: +peak.toFixed(4), meanRms: +(sum / Math.max(1, n)).toFixed(5) };
+}
+async function autoTest() {
+  const rep = { ok: false, steps: {}, errors };
+  try {
+    const t0 = performance.now();
+    await audio.init({ manifestUrl: '/assets/audio/manifest.json', format: P.get('format') || undefined });
+    await audio.resume();
+    audio.setListener(cam); cam.updateMatrixWorld();
+    rep.initMs = Math.round(performance.now() - t0);
+    rep.format = audio.loader.format;
+    rep.ctxState = audio.ctx.state; rep.sampleRate = audio.ctx.sampleRate;
+    rep.canPlay = { ogg: document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'), m4a: document.createElement('audio').canPlayType('audio/mp4; codecs="mp4a.40.2"') };
+    const names = Object.keys(audio.manifest.sounds);
+    const t1 = performance.now();
+    await audio.preload(names);
+    rep.decodeAllMs = Math.round(performance.now() - t1);
+    rep.total = names.length;
+    rep.decoded = audio.loader.buffers.size;
+    rep.failed = Object.fromEntries(audio.loader.failed);
+    rep.decodedMB = +(audio.loader.bytesDecoded / 1048576).toFixed(1);
+    // decoded length vs manifest (tolerance 30 ms)
+    const mism = [];
+    for (const n of names) {
+      const b = audio.loader.get(n); if (!b) continue;
+      const d = audio.manifest.sounds[n].duration;
+      if (Math.abs(b.duration - d) > 0.03) mism.push(`${n}: ${b.duration.toFixed(3)} vs ${d}`);
+      if (b.numberOfChannels !== audio.manifest.sounds[n].channels) mism.push(`${n}: ch ${b.numberOfChannels}`);
+    }
+    rep.durationMismatch = mism;
+    // 1) every sound plays briefly (batches, quiet), positional where applicable
+    audio.setReverbZone('corridor', 1, 0.05);
+    let played = 0, nulls = [];
+    for (let i = 0; i < names.length; i++) {
+      const n = names[i]; if (n.startsWith('ir_')) continue;
+      const def = audio.manifest.sounds[n];
+      const h = audio.play(n, { volume: 0.2, position: def.positional ? [Math.sin(i) * 4, 1, Math.cos(i) * 4] : undefined });
+      if (h.isNull) nulls.push(n); else { played++; if (def.loop) setTimeout(() => h.stop(0.05), 300); }
+      if (i % 12 === 11) await pump(150);
+    }
+    rep.steps.playAll = { played, nulls, ...(await pump(800)) };
+    audio.stopAll(0.05); await pump(400);
+    // 2) positional + occlusion + footsteps around the listener
+    const hs = [];
+    for (let k = 0; k < 8; k++) hs.push(audio.play('footstep_grate', { position: [Math.cos(k) * 3, 0, Math.sin(k) * 3], delay: k * 0.12 }));
+    hs.push(audio.play('rivet_fire', { position: [0, 1.5, -1] }));
+    hs.push(audio.play('husk_growl', { position: [6, 1.5, -6], occlusion: 0.6 }));
+    const loopH = audio.play('amb_fluoro_loop', { position: [2, 3, -2] });
+    rep.steps.positional = await pump(1500);
+    loopH.setPosition([20, 3, -20]); loopH.setOcclusion(1);
+    rep.steps.loopMoved = { playing: loopH.playing, ...(await pump(600)) };
+    loopH.stop(0.2);
+    // 3) zones crossfade
+    audio.setReverbZone('hall', 1, 0.5); audio.play('rivet_impact_metal', { position: [3, 1, -4] });
+    rep.steps.hall = await pump(1500);
+    audio.setReverbZone('airlock', 1, 0.5); audio.play('door_open', { position: [0, 1.5, -3] });
+    rep.steps.airlock = await pump(1200);
+    // 4) music states + stinger
+    await audio.setMusicState('explore');
+    rep.steps.explore = { stems: Object.keys(audio.music.stems), ...(await pump(1500)) };
+    await audio.setMusicState('combat');
+    rep.steps.combat = await pump(1500);
+    audio.stinger();
+    rep.steps.stinger = await pump(1000);
+    await audio.setMusicState('silence', { fade: 0.3 });
+    // 5) breathing + heartbeat
+    audio.setBreathing({ stress: 0.9, health: 0.3, exertion: 0.8 });
+    let breathVoices = 0, heartVoices = 0;
+    const seen = new Set();
+    const r5 = await pump(5000, 50, () => { for (const v of audio.voices) if (!seen.has(v.id)) { seen.add(v.id); if (v.name.startsWith('breath_')) breathVoices++; if (v.name.startsWith('heart_')) heartVoices++; } });
+    rep.steps.breathing = { breathVoices, heartVoices, bpm: audio.breath.bpm, state: audio.breath.state, ...r5 };
+    // 6) low health
+    audio.setLowHealth(1);
+    const r6 = await pump(1500);
+    rep.steps.lowHealth = { tinnitus: !!audio.tinnitus && audio.tinnitus.playing, lpHz: Math.round(audio.mixer.lowHealthLP.frequency.value), ...r6 };
+    audio.setLowHealth(0); audio.setBreathing({ stress: 0, health: 1, exertion: 0 });
+    // 7) ambience scheduler (force short intervals)
+    audio.setAmbience('hall');
+    for (const s of audio.ambience.slots) s.next = audio.ctx.currentTime + Math.random() * 1.5;
+    let ambShots = 0; const seen2 = new Set();
+    const r7 = await pump(3000, 50, () => { for (const v of audio.voices) if (!seen2.has(v.id)) { seen2.add(v.id); if (v.bus === 'ambience' && !v.loop) ambShots++; } });
+    rep.steps.ambience = { beds: [...audio.ambience.beds.keys()], ambShots, ...r7 };
+    // 8) buses / master volume + voice cap stress test
+    audio.setBusVolume('sfx', 0.5); audio.setMasterVolume(0.8);
+    for (let k = 0; k < 120; k++) audio.play('amb_drip', { position: [Math.random() * 10 - 5, 2, Math.random() * 10 - 5] });
+    rep.steps.voiceCap = { live: audio.getStats().voices, ...(await pump(500)) };
+    rep.stats = audio.getStats();
+    rep.ok = errors.length === 0 && rep.decoded === rep.total && Object.keys(rep.failed).length === 0;
+  } catch (e) {
+    rep.exception = String(e && e.stack || e);
+  }
+  window.__audioReport = rep;
+}
+
+// ============================================================ offline render (?offline=1): full-engine mixdown
+async function offlineRender() {
+  const SR = 48000, DUR = +(P.get('dur') || 14);
+  const oc = new OfflineAudioContext(2, SR * DUR, SR);
+  const eng = new AudioEngine();
+  window.offlineEngine = eng;
+  await eng.init({ manifestUrl: '/assets/audio/manifest.json', context: oc });
+  await eng.preload(['footstep_grate', 'rivet_fire', 'rivet_impact_metal', 'husk_growl', 'husk_scream', 'amb_drone_loop',
+    'mus_drone_a', 'mus_drone_b', 'mus_tension', 'mus_combat', 'mus_stinger', 'breath_calm_in', 'breath_calm_out',
+    'breath_exert_in', 'breath_exert_out', 'heart_normal', 'heart_fast', 'amb_groan', 'amb_drip', 'amb_clang_distant']);
+  const lis = new THREE.Object3D(); lis.position.set(0, 1.7, 0); lis.updateMatrixWorld();
+  eng.setListener(lis);
+  eng.setReverbZone('corridor', 1, 0.01);
+  const step = 0.05;
+  const events = new Map(); // step index -> [fn]; integer indices avoid float-accumulation double firing
+  // scenario timeline (seconds)
+  const at = (t, fn) => { const k = Math.max(1, Math.round(t / step)); if (!events.has(k)) events.set(k, []); events.get(k).push(fn); };
+  for (let k = 0; k < 10; k++) at(0.3 + k * 0.5, () => eng.footstep('grate', { position: [-3 + k * 0.6, 0, -1.5] }));
+  at(1.0, () => eng.setMusicState('explore', { fade: 1 }));
+  at(5.6, () => eng.play('rivet_fire', { position: [0.2, 1.5, -0.8] }));
+  at(5.75, () => eng.play('rivet_impact_metal', { position: [0, 1.2, -12] }));
+  at(6.4, () => eng.play('rivet_fire', { position: [0.2, 1.5, -0.8] }));
+  at(6.55, () => eng.play('rivet_impact_metal', { position: [3, 1.2, -10] }));
+  at(7.0, () => { eng.setReverbZone('hall', 1, 0.5); eng.setBreathing({ stress: 0.9, exertion: 0.7, health: 0.8 }); });
+  at(7.2, () => eng.play('husk_scream', { position: [-8, 1.8, -14] }));
+  at(7.3, () => eng.setMusicState('combat', { stinger: true }));
+  at(9.5, () => eng.play('husk_growl', { position: [-3, 1.8, -5] }));
+  at(11.0, () => eng.setLowHealth(0.9));
+  for (let k = 1; k * step < DUR - 1e-9; k++) {
+    const tt = k * step;
+    oc.suspend(tt).then(() => {
+      for (const fn of events.get(k) || []) { try { fn(); } catch (e) { errors.push(String(e)); } }
+      try {
+        lis.rotation.y = Math.sin(tt * 0.3) * 0.5; lis.updateMatrixWorld();
+        eng.update(step);
+      } catch (e) { errors.push(String(e)); }
+      oc.resume();
+    }, (e) => errors.push('suspend ' + tt + ': ' + e));
+  }
+  const buf = await oc.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  let pk = 0, s = 0; for (let i = 0; i < L.length; i++) { pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); s += L[i] * L[i] + R[i] * R[i]; }
+  const inter = new Int16Array(L.length * 2);
+  for (let i = 0; i < L.length; i++) { inter[2 * i] = Math.max(-32767, Math.min(32767, L[i] * 32767)); inter[2 * i + 1] = Math.max(-32767, Math.min(32767, R[i] * 32767)); }
+  const bytes = new Uint8Array(inter.buffer);
+  let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  window.__offlinePcm = btoa(bin);
+  window.__audioReport = { ok: errors.length === 0, offline: true, peak: pk, rms: Math.sqrt(s / (2 * L.length)), errors, stats: eng.getStats() };
+}
+
+if (AUTO) { $('start').style.display = 'none'; (OFFLINE ? offlineRender() : autoTest()).catch((e) => { window.__audioReport = { ok: false, exception: String(e && e.stack || e), errors }; }); }
+</script>
+</body>
+</html>

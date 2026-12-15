@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><body style="margin:0;background:#000">
+<script type="module">
+import * as THREE from 'three/webgpu';
+const P = new URLSearchParams(location.search);
+const r = new THREE.WebGPURenderer({ forceWebGL: P.get('backend')==='webgl' });
+r.setSize(640, 360); document.body.appendChild(r.domElement);
+await r.init();
+const s = new THREE.Scene(); s.background = new THREE.Color(0x203040);
+const c = new THREE.PerspectiveCamera(50, 640/360, 0.1, 100); c.position.set(2,2,3); c.lookAt(0,0,0);
+const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardNodeMaterial({ color: 0xff3020 }));
+s.add(m); const l = new THREE.DirectionalLight(0xffffff, 3); l.position.set(3,5,2); s.add(l); s.add(new THREE.AmbientLight(0xffffff, 0.3));
+let f = 0;
+r.setAnimationLoop(() => { r.render(s, c); if (++f === 5) window.__shotReady = true; });
+console.log('backend', r.backend.isWebGPUBackend ? 'webgpu' : 'webgl');
+</script></body></html>
