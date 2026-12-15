@@ -33,6 +33,8 @@
   crawler voices, the distant scream and two beds (`amb_dread_loop`, `amb_belly_loop`) are recordings:
   tools/audio/recordings/ (sources and licences in SOURCES.md, credited on the ending screen), read by
   tools/audio/lib/recorded.py. On Windows build with `-j 1`; `--only a,b` rebuilds a subset.
+- Published at https://quimmedes.github.io/threnody/ from github.com/quimmedes/threnody (public): every push to
+  `main` runs .github/workflows/deploy.yml (`npm run build` with `PAGES_BASE=/<repo>/`, then GitHub Pages).
 - Game: src/game/Game.js (loop + automation `?shot=1&frames=N&spawn=x,y,z&yaw=&camyaw=&pitch=&act=aim,fire@4&power=1
   &spawnenemy=type,x,y,z,yaw;...&mute=1&quality=&exposure=&fogk=&keeprunning`), GameScript.js (intro, triggers→spawns,
   relay/power (player auto-aligns to the breaker), tram ending, checkpoints/respawn, pickups), UI (src/ui/UI.js).
